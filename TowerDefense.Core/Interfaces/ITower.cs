@@ -3,7 +3,7 @@ using TowerDefense.Core.models;
 
 public interface ITower : IGameObject
 {
-    string type { get; }
+    string Type { get; }
 
     Position Position { get; }
 
