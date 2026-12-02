@@ -26,4 +26,10 @@
   <ItemGroup>
     <ProjectReference Include="..\TowerDefense.Core\TowerDefense.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+  <None Update="Config\**\*.json">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </None>
+</ItemGroup>
 </Project>
