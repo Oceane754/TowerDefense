@@ -5,11 +5,12 @@ namespace TowerDefense.Tests;
 
 public class FakeEnemy : IEnemy
 {
-    public FakeEnemy(Position position, double health)
+    public FakeEnemy(Position position, double health, double distanceTraveled = 0)
     {
         Position = position;
         Health = health;
         MaxHealth = health;
+        DistanceTraveled = distanceTraveled;
     }
 
     public string Type => "Fake";
@@ -19,7 +20,7 @@ public class FakeEnemy : IEnemy
     public bool IsAlive => Health > 0;
     public double Speed => 0;
     public bool IsFlying => false;
-    public double DistanceTraveled => 0;
+    public double DistanceTraveled { get; }
     public bool HasReachedBase => false;
     public int Reward => 10;
     public int BaseDamage => 1;
