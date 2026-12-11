@@ -14,6 +14,15 @@ public class TowerRegistry
     //enregistre un type de tour dans le registre
     public void Register(string type, Func<Position, GameState, ITower> factory)
         => _factories[type] = factory;
+    
+    // Fabrique une tour à partir de son nom
+    public ITower Create(string type, Position position, GameState state)
+    {
+        if (!_factories.TryGetValue(type, out var factory))
+            throw new ArgumentException($"Type de tour inconnu : {type}");
+
+        return factory(position, state);
+    }
 
     public static TowerRegistry CreateDefault()
     {
