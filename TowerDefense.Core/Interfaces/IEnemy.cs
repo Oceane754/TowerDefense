@@ -21,5 +21,6 @@ public interface IEnemy : IGameObject
     int BaseDamage { get; }
 
     void TakeDamage(double amount);
+    void ApplyEffect(IStatusEffect effect);
 
 }
