@@ -31,5 +31,9 @@
   <None Update="Config\**\*.json">
     <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
   </None>
+
+</ItemGroup>
+  <ItemGroup>
+  <None Update="C:\Users\kclum\TowerDefense\TowerDefense.App\Config\map.json" CopyToOutputDirectory="PreserveNewest" />
 </ItemGroup>
 </Project>
