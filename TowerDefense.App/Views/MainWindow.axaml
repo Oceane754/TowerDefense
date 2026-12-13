@@ -16,8 +16,8 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <views:MapView DataContext="{Binding Map}"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
-
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+    <TextBlock Text="{Binding ElapsedText}" FontSize="16" />
+    <views:MapView DataContext="{Binding Map}" />
+</StackPanel>
 </Window>
