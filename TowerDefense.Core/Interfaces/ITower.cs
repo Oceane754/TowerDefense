@@ -18,7 +18,7 @@ public interface ITower : IGameObject
     int UpgradeCost { get; }
     int SellValue { get; }
 
-    ITargetingStrategy TargetingStrategy { get; }
+    ITargetingStrategy TargetingStrategy { get; set; }
     IEnemy? CurrentTarget { get; }
 
     void Upgrade();

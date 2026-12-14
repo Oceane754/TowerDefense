@@ -7,14 +7,17 @@ namespace TowerDefense.App.ViewModels;
 public partial class TowerViewModel : ViewModelBase
 {
     //taille d'une case en pixels
-    public const double CellSize = 48;
+    public const double CellSize = TileViewModel.TileSize;
 
     public ITower Tower { get; }
     public TowerViewModel(ITower tower) => Tower = tower;
 
     //position de la case en pixels
-    public double Left => Tower.Position.X * CellSize;
+    public double Left => Tower.Position.X * CellSize; //converti cases en pixel
     public double Top => Tower.Position.Y * CellSize;
+
+    // Taille du carré dessiné (une case)
+    public double Size => CellSize;
 
     //cercle de portée
     public double RangeDiameter => Tower.Range * 2 * CellSize;
