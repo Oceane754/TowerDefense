@@ -1,13 +1,10 @@
 # Rapport – Projet Tower Defense
 
-> Brouillon : les puces seront rédigées en texte complet pendant la dernière journée.
-> Chacune complète ses propres sections (A = monde, ennemis, boucle de jeu ; B = tours, économie, interface).
-
 ## 1. Introduction
-_À écrire ensemble à la fin._
+_Ensemble_
 
 ## 2. Fonctionnalité supplémentaire : effets de statut
-_À compléter (B)._
+_Pauline_
 
 ## 3. Architecture générale
 - Solution en 3 projets : `TowerDefense.Core` (logique du jeu, sans Avalonia), `TowerDefense.App` (interface Avalonia, MVVM), `TowerDefense.Tests` (tests unitaires du Core).
@@ -17,28 +14,28 @@ _À compléter (B)._
 
 ## 4. Diagrammes
 ### 4.1 Diagramme de classes
-_À compléter (B), relu ensemble._
+_Pauline_
 
 ### 4.2 Diagramme de séquences : un tick de la boucle de jeu
-_À compléter (A) quand les ennemis seront branchés sur la boucle._
+_Océane_
 
 ### 4.3 Diagramme d'activité : déroulement d'une vague
-_À compléter (A)._
+_Océane_
 
 ## 5. Design patterns
-### 5.1 Factory – création des ennemis (A)
-_À compléter._
+### 5.1 Factory – création des ennemis
+_Océane_
 
-### 5.2 Observer – événements du jeu vers le ViewModel (A)
+### 5.2 Observer – événements du jeu vers le ViewModel
 - Déjà utilisé côté App : l'événement `Tick` du `DispatcherTimer`, auquel `MainViewModel` s'abonne avec `+=`.
 - Prévu dans le Core : `EnemyKilled`, `BaseDamaged`, `WaveStarted` (dans `GameState`).
 - _À compléter._
 
-### 5.3 Strategy – ciblage des tours (B)
-_À compléter._
+### 5.3 Strategy – ciblage des tours
+_Pauline_
 
-### 5.4 Decorator / composition – effets de statut (B)
-_À compléter._
+### 5.4 Decorator / composition – effets de statut
+_Pauline_
 
 ## 6. Principes SOLID
 ### S – Responsabilité unique
@@ -58,11 +55,11 @@ _À compléter._
 - Membre de classe : `TileViewModel.TileSize` (constante commune à toutes les cases).
 
 ## 7. Extensibilité
-### 7.1 Ajouter un nouveau type d'ennemi (A)
-_À compléter._
+### 7.1 Ajouter un nouveau type d'ennemi
+_Océane_
 
-### 7.2 Ajouter un nouveau type de tour (B)
-_À compléter._
+### 7.2 Ajouter un nouveau type de tour
+_Pauline_
 
 ## 8. Conclusion
-_À écrire ensemble à la fin._
+_Ensemble_
