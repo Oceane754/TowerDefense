@@ -7,7 +7,7 @@ public class BasicTower : TowerBase
 {
     // ": base(...)" envoie les stats de CETTE tour au constructeur de TowerBase
     public BasicTower(Position position, GameState state)
-        : base(position, state, cost: 35, range: 3.0, damage: 20, fireRate: 1.5)
+        : base(position, state, cost: 35, range: 3.0, damage: 20, fireRate: 1.0)
     {
     }
 

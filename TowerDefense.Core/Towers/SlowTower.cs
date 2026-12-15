@@ -8,7 +8,7 @@ public class SlowTower : TowerBase
 {
     // Dégâts très faibles : son rôle est de ralentir, pas de tuer
     public SlowTower(Position position, GameState state)
-        : base(position, state, cost: 60, range: 3.0, damage: 5, fireRate: 1.5)
+        : base(position, state, cost: 60, range: 3.0, damage: 5, fireRate: 0.5)
     {
     }
 
