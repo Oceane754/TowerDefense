@@ -44,6 +44,7 @@ public abstract class TowerBase : ITower
 
     public ITargetingStrategy TargetingStrategy { get; set; }
     public IEnemy? CurrentTarget { get; private set; }
+    public event Action<ITower, IEnemy>? Fired;
 
     public void Update(double deltaTime)
     {
@@ -59,7 +60,8 @@ public abstract class TowerBase : ITower
         if (CurrentTarget is null || _timeSinceLastShot < 1.0 / FireRate) return;
 
         Fire(CurrentTarget); //(4) seule etape qui change d'une tour à l'autre
-
+        Fired?.Invoke(this, CurrentTarget);
+        
         _timeSinceLastShot = 0; //(5)
     }
 

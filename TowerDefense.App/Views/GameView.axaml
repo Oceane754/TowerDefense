@@ -26,7 +26,8 @@
         <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
             <views:MapView DataContext="{Binding Map}" />
             <views:TowerLayerView DataContext="{Binding Board}" />
-            <views:EnemyLayerView />
+            <views:EnemyLayerView IsHitTestVisible="False" />
+            <views:ShotLayerView DataContext="{Binding Board}" />
         </Grid>
     </DockPanel>
 </UserControl>

@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TowerDefense.App.ViewModels"
+             x:Class="TowerDefense.App.Views.ShotLayerView"
+             x:DataType="vm:TowerBoardViewModel"
+             IsHitTestVisible="False">
+
+    <ItemsControl ItemsSource="{Binding Shots}">
+
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <Canvas />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+
+        <!-- Un trait par tir, tracé de la tour à sa cible -->
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShotViewModel">
+                <Line StartPoint="{Binding Start}"
+                      EndPoint="{Binding End}"
+                      Stroke="{Binding Stroke}"
+                      StrokeThickness="3" />
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

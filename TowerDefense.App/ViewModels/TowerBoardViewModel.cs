@@ -1,7 +1,12 @@
+using System;                              
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia;                                    
+using Avalonia.Media;                               
+using Avalonia.Threading;                           
 using CommunityToolkit.Mvvm.ComponentModel;
+using TowerDefense.Core.Interfaces;                 
 using TowerDefense.Core.models;
 using TowerDefense.Core.Services;
 using TowerDefense.Core.Towers;
@@ -13,6 +18,7 @@ public record BuildOption(string Type, int Cost);
 
 public partial class TowerBoardViewModel : ViewModelBase
 {
+    private static readonly TimeSpan ShotDuration = TimeSpan.FromMilliseconds(120);
     private readonly GameState _state;
     private readonly Map _map;
     private readonly TowerPlacement _placement;
@@ -21,6 +27,8 @@ public partial class TowerBoardViewModel : ViewModelBase
 
     //quand on ajoute ou retire une tour : le dessin se met a jour
     public ObservableCollection<TowerViewModel> Towers { get; } = new();
+    //les traits de tir actuellement visibles
+    public ObservableCollection<ShotViewModel> Shots { get; } = new();
 
     //les types de tour proposés
     public IReadOnlyList<BuildOption> BuildOptions { get; }
@@ -43,6 +51,7 @@ public partial class TowerBoardViewModel : ViewModelBase
         // Une tour vendue sort du GameLoop ET de l'écran
         Menu.TowerSold += sold =>
         {
+            sold.Tower.Fired -= OnTowerFired;
             _loop.Remove(sold.Tower);
             Towers.Remove(sold);
         };
@@ -77,6 +86,7 @@ public partial class TowerBoardViewModel : ViewModelBase
             var vm = new TowerViewModel(tower); // on crée son dessin
             Towers.Add(vm);  // il apparaît à l'écran
             _loop.Add(tower);
+            tower.Fired += OnTowerFired;
             Menu.Selected = vm; // et on la sélectionne
             Message = "";
         }
@@ -86,4 +96,28 @@ public partial class TowerBoardViewModel : ViewModelBase
             Message = _map.IsBuildable(x, y) ? "Pas assez d'or" : "On ne peut pas construire ici";
         }
     }
+
+    private void OnTowerFired(ITower tower, IEnemy target)
+    {
+        const double size = TileViewModel.TileSize;
+
+        // Le Core compte en cases ; +0.5 pour viser le centre de la case
+        var start = new Point((tower.Position.X + 0.5) * size, (tower.Position.Y + 0.5) * size);
+        var end = new Point((target.Position.X + 0.5) * size, (target.Position.Y + 0.5) * size);
+
+        var shot = new ShotViewModel(start, end, ShotColor(tower.Type));
+        Shots.Add(shot);
+
+        // Le trait disparaît tout seul après 120 ms
+        DispatcherTimer.RunOnce(() => Shots.Remove(shot), ShotDuration);
+    }
+
+    //même couleur que la tour
+    private static IBrush ShotColor(string type) => type switch
+    {
+        "BasicTower"  => Brushes.DeepSkyBlue,
+        "SplashTower" => Brushes.OrangeRed,
+        "SlowTower"   => Brushes.MediumPurple,
+        _             => Brushes.White
+    };
 }

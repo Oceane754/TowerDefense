@@ -1,5 +1,6 @@
 namespace TowerDefense.Core.Interfaces;
 using TowerDefense.Core.models;
+using System;
 
 public interface ITower : IGameObject
 {
@@ -22,5 +23,6 @@ public interface ITower : IGameObject
     IEnemy? CurrentTarget { get; }
 
     void Upgrade();
+    event Action<ITower, IEnemy>? Fired;
 
 }
