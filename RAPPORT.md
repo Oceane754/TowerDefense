@@ -45,14 +45,18 @@ _Pauline_
 ### O – Ouvert/fermé
 - Les cartes sont définies dans `Config/map.json` : on peut ajouter ou agrandir une carte sans modifier le code.
 - Ajouter un nouvel objet de jeu (ennemi, tour, projectile) ne demande pas de modifier `GameLoop`.
+- La classe `Enemy` ne connaît que l'interface `IStatusEffect` : on peut ajouter ou retirer des effets sans modifier la classe.
 
 ### D – Inversion des dépendances
 - `GameLoop` dépend de l'interface `IGameObject`, pas des classes concrètes (`Enemy`, `Tower`…).
+- `Enemy`dépend de l'interface `IStatusEffect`.
 
 ### Autres notions du cours utilisées
-- Encapsulation : le tableau des cases de `Map` est privé, accessible seulement via `GetTile`, `IsInside`, `IsBuildable`.
+- Encapsulation : le tableau des cases de `Map` est privé, accessible seulement via `GetTile`, `IsInside`, `IsBuildable`. Les PV et la position sont privés dans `Enemy`.
 - Immuabilité : `TileViewModel` n'a que des propriétés en lecture seule.
 - Membre de classe : `TileViewModel.TileSize` (constante commune à toutes les cases).
+- Classe abstraite : `Enemy`
+- Héritage/Polymorphisme : `ArmoredEnemy`, `FlyingEnemy`
 
 ## 7. Extensibilité
 ### 7.1 Ajouter un nouveau type d'ennemi
