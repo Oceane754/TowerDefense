@@ -17,6 +17,7 @@ public partial class TowerBoardViewModel : ViewModelBase
     private readonly Map _map;
     private readonly TowerPlacement _placement;
     private readonly TowerRegistry _registry;
+    private readonly GameLoop _loop;
 
     //quand on ajoute ou retire une tour : le dessin se met a jour
     public ObservableCollection<TowerViewModel> Towers { get; } = new();
@@ -29,17 +30,22 @@ public partial class TowerBoardViewModel : ViewModelBase
     [ObservableProperty] private BuildOption? _selectedOption; //le type de tour choisi pour la prochaine construction
     [ObservableProperty] private string _message = ""; //message d'erreur
 
-    public TowerBoardViewModel(GameState state, Map map, TowerRegistry registry)
+    public TowerBoardViewModel(GameState state, Map map, TowerRegistry registry, GameLoop loop)
     {
         _state = state;
         _map = map;
         _registry = registry;
+        _loop = loop;
         _placement = new TowerPlacement(state);
 
         Menu = new TowerMenuViewModel(_placement);
 
-        // Quand le menu annonce une vente, on retire la tour de l'écran
-        Menu.TowerSold += sold => Towers.Remove(sold);
+        // Une tour vendue sort du GameLoop ET de l'écran
+        Menu.TowerSold += sold =>
+        {
+            _loop.Remove(sold.Tower);
+            Towers.Remove(sold);
+        };
 
         // Le menu se remplit à partir du registre : pour chaque type, on crée une tour
         BuildOptions = registry.Types 
