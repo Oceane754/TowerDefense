@@ -28,6 +28,11 @@
             <Separator />
             <TextBlock Text="{Binding Menu.Title}" FontWeight="Bold" />
 
+            <TextBlock Text="{Binding Menu.DamageText}" />
+            <TextBlock Text="{Binding Menu.FireRateText}" />
+            <TextBlock Text="{Binding Menu.RangeText}" />
+            <TextBlock Text="{Binding Menu.DpsText}" FontWeight="SemiBold" />
+
             <Button Content="{Binding Menu.UpgradeText}" Command="{Binding Menu.UpgradeCommand}" />
             <Button Content="{Binding Menu.SellText}" Command="{Binding Menu.SellCommand}" />
             <TextBlock Text="{Binding Menu.Message}" Foreground="OrangeRed" TextWrapping="Wrap" />

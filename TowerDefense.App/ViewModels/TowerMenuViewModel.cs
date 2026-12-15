@@ -43,6 +43,11 @@ public partial class TowerMenuViewModel : ViewModelBase
     // Nom du ciblage actuel de la tour sélectionnée ("?." : ne plante pas si null)
     public string CurrentTargeting => Selected?.Tower.TargetingStrategy.Name ?? "";
 
+    public string DamageText => Selected is null ? "" : $"Dégâts : {Selected.Tower.Damage:F1}";
+    public string FireRateText => Selected is null ? "" : $"Cadence : {Selected.Tower.FireRate:F2} tirs/s";
+    public string RangeText => Selected is null ? "" : $"Portée : {Selected.Tower.Range:F1} cases";
+    public string DpsText => Selected is null ? "" : $"DPS : {Selected.Tower.Damage * Selected.Tower.FireRate:F1}";
+
     partial void OnSelectedChanged(TowerViewModel? value) => Refresh();
     //bouton
 
@@ -91,5 +96,9 @@ public partial class TowerMenuViewModel : ViewModelBase
         OnPropertyChanged(nameof(UpgradeText));
         OnPropertyChanged(nameof(SellText));
         OnPropertyChanged(nameof(CurrentTargeting));
+        OnPropertyChanged(nameof(DamageText));    
+        OnPropertyChanged(nameof(FireRateText));   
+        OnPropertyChanged(nameof(RangeText));       
+        OnPropertyChanged(nameof(DpsText));         
     }
 }
