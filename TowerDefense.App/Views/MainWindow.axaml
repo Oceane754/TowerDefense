@@ -17,43 +17,6 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <StackPanel Margin="16" Spacing="8">
-        <!-- Barre d'infos en haut -->
-         <StackPanel Orientation="Horizontal" Spacing="24">
-            <TextBlock Text="{Binding ElapsedText}" FontSize="16" />
-            <TextBlock Text="{Binding BaseHealthText}" FontSize="16" />
-        </StackPanel>
+    <views:GameView Margin="16" />
 
-        <!-- Panel : empilage
-             1re couche : la carte. 2e couche (par-dessus) : les ennemis. -->
-        <Panel>
-            <views:MapView DataContext="{Binding Map}" />
-
-            <ItemsControl ItemsSource="{Binding Enemies}" IsHitTestVisible="False">
-
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.Styles>
-                    <Style Selector="ContentPresenter" x:DataType="vm:EnemyViewModel">
-                        <Setter Property="Canvas.Left" Value="{Binding Left}" />
-                        <Setter Property="Canvas.Top" Value="{Binding Top}" />
-                    </Style>
-                </ItemsControl.Styles>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:EnemyViewModel">
-                        <Ellipse Width="{Binding Size}"
-                                 Height="{Binding Size}"
-                                 Fill="{Binding Fill}"
-                                 Stroke="Black"
-                                 StrokeThickness="1" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </Panel>
-    </StackPanel>
 </Window>

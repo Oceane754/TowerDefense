@@ -22,10 +22,11 @@
         <!-- Panneau de droite -->
         <views:TowerMenuView DockPanel.Dock="Right" Width="240" DataContext="{Binding Board}" />
 
-        <!-- La carte de A, avec ta couche de tours superposée au même endroit -->
+        <!-- La carte, ta couche de tours superposée au même endroit, les ennemis au-dessus -->
         <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
             <views:MapView DataContext="{Binding Map}" />
             <views:TowerLayerView DataContext="{Binding Board}" />
+            <views:EnemyLayerView />
         </Grid>
     </DockPanel>
 </UserControl>
