@@ -9,7 +9,7 @@ public class SplashTower : TowerBase
 
     // Plus chère, plus lente, dégâts plus faibles : mais touche plusieurs ennemis
     public SplashTower(Position position, GameState state)
-        : base(position, state, cost: 100, range: 2.5, damage: 6, fireRate: 0.8)
+        : base(position, state, cost: 100, range: 2.5, damage: 15, fireRate: 1.0)
     {
     }
 
