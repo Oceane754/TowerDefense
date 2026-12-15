@@ -43,6 +43,7 @@ public partial class TowerMenuViewModel : ViewModelBase
     // Nom du ciblage actuel de la tour sélectionnée ("?." : ne plante pas si null)
     public string CurrentTargeting => Selected?.Tower.TargetingStrategy.Name ?? "";
 
+    partial void OnSelectedChanged(TowerViewModel? value) => Refresh();
     //bouton
 
     // [RelayCommand] génère "UpgradeCommand", que le bouton de la vue appellera

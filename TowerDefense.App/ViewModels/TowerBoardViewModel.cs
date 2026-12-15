@@ -76,6 +76,7 @@ public partial class TowerBoardViewModel : ViewModelBase
         {
             var vm = new TowerViewModel(tower); // on crée son dessin
             Towers.Add(vm);  // il apparaît à l'écran
+            _loop.Add(tower);
             Menu.Selected = vm; // et on la sélectionne
             Message = "";
         }
