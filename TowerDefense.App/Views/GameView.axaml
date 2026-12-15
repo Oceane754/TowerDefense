@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TowerDefense.App.ViewModels"
+             xmlns:views="using:TowerDefense.App.Views"
+             x:Class="TowerDefense.App.Views.GameView"
+             x:DataType="vm:MainViewModel">
+
+    <DockPanel>
+
+        <!-- Bandeau du haut : or et PV de la base -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="8">
+            <TextBlock Text="Or :" FontWeight="Bold" />
+            <TextBlock Text="{Binding Hud.Gold}" />
+            <TextBlock Text="    Base :" FontWeight="Bold" />
+            <TextBlock Text="{Binding Hud.BaseHealth}" />
+            <TextBlock Text="/" />
+            <TextBlock Text="{Binding Hud.BaseMaxHealth}" />
+            <TextBlock Text="    " />
+            <TextBlock Text="{Binding ElapsedText}" />
+        </StackPanel>
+
+        <!-- Panneau de droite -->
+        <views:TowerMenuView DockPanel.Dock="Right" Width="240" DataContext="{Binding Board}" />
+
+        <!-- La carte de A, avec ta couche de tours superposée au même endroit -->
+        <Grid HorizontalAlignment="Left" VerticalAlignment="Top">
+            <views:MapView DataContext="{Binding Map}" />
+            <views:TowerLayerView DataContext="{Binding Board}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,37 @@
+
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TowerDefense.App.ViewModels"
+             x:Class="TowerDefense.App.Views.TowerLayerView"
+             x:DataType="vm:TowerBoardViewModel"
+             Background="Transparent"
+             PointerPressed="OnPointerPressed">
+
+    <!-- Même technique que MapView : un Canvas qui place chaque élément en pixels -->
+    <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
+
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <Canvas />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+
+        <ItemsControl.Styles>
+            <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
+                <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                <Setter Property="Canvas.Top" Value="{Binding Top}" />
+            </Style>
+        </ItemsControl.Styles>
+
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TowerViewModel">
+                <Rectangle Width="{Binding Size}"
+                           Height="{Binding Size}"
+                           Fill="{Binding Fill}"
+                           Stroke="White"
+                           StrokeThickness="2"
+                           RadiusX="8" RadiusY="8" />
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>
