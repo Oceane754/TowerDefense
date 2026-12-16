@@ -56,6 +56,12 @@ public void DamageBase(IEnemy enemy)
 
     public void Win() => EndGame(GameStatus.Won);
 
+    public void StartWave(int waveNumber)
+{
+    CurrentWave = waveNumber;
+    WaveStarted?.Invoke(waveNumber);
+}
+
     // Tour et or
     public void AddTower(ITower tower) => _towers.Add(tower);
     public void RemoveTower(ITower tower) => _towers.Remove(tower);

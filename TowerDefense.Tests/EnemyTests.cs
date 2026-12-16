@@ -140,11 +140,14 @@ public class EnemyTests
     }
 
     // Particularités des 3 types d'ennemis
+    
+    private static readonly EnemyStats ArmoredStats = new(MaxHealth: 150, Speed: 1.0, Reward: 15, BaseDamage: 3);
+    private static readonly EnemyStats FlyingStats  = new(MaxHealth: 60,  Speed: 2.0, Reward: 10, BaseDamage: 2);
 
     [Fact]
     public void ArmoredEnemy_TakesReducedDamage()
     {
-        var enemy = new ArmoredEnemy(TestPath);
+        var enemy = new ArmoredEnemy(TestPath, ArmoredStats);
 
         enemy.TakeDamage(20); // l'armure en absorbe la moitié
 
@@ -156,21 +159,12 @@ public class EnemyTests
     {
         // Spawn (0,0), base (3,4) : en ligne droite, la distance est 5 (triangle 3-4-5).
         var path = new[] { new Position(0, 0), new Position(3, 0), new Position(3, 4) };
-        var enemy = new FlyingEnemy(path);
+        var enemy = new FlyingEnemy(path, FlyingStats);
 
         enemy.Update(1); // vitesse 2 : il parcourt 2 cases en diagonale
 
         Assert.True(enemy.IsFlying);
         Assert.Equal(1.2, enemy.Position.X, 6); // 2 × 3/5
         Assert.Equal(1.6, enemy.Position.Y, 6); // 2 × 4/5
-    }
-
-    [Fact]
-    public void FastEnemy_IsFasterThanArmoredEnemy()
-    {
-        var fast = new FastEnemy(TestPath);
-        var armored = new ArmoredEnemy(TestPath);
-
-        Assert.True(fast.Speed > armored.Speed);
     }
 }

@@ -7,8 +7,8 @@ public class ArmoredEnemy : Enemy
     // Armure absorbe la moitié des dégâts.
     public const double ArmorRatio = 0.5;
 
-    public ArmoredEnemy(IReadOnlyList<Position> path)
-        : base(path, maxHealth: 150, speed: 1.0, reward: 15, baseDamage: 3)
+    public ArmoredEnemy(IReadOnlyList<Position> path, EnemyStats stats)
+        : base(path, stats.MaxHealth, stats.Speed, stats.Reward, stats.BaseDamage)
     {
     }
 
