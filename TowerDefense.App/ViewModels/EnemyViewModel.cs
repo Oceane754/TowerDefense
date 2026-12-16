@@ -15,6 +15,17 @@ public partial class EnemyViewModel : ViewModelBase
 
     public IBrush Fill { get; }
 
+    // Part de PV restante, entre 0 (mort) et 1 (pleine vie).
+    private double HealthRatio => Enemy.MaxHealth > 0 ? Enemy.Health / Enemy.MaxHealth : 0;
+
+   public double HealthBarWidth => EnemySize * HealthRatio;
+
+   // Couleur : vert au-dessus de 50 %, orange au-dessus de 25 %, rouge en dessous.
+   public IBrush HealthBarColor =>
+       HealthRatio > 0.5  ? Brushes.LimeGreen :
+       HealthRatio > 0.25 ? Brushes.Orange :
+                            Brushes.Red;
+
     // La position change à chaque tick : [ObservableProperty] génère le code
     // qui prévient la vue, pour qu'elle redessine le rond au bon endroit.
     [ObservableProperty]
@@ -37,6 +48,9 @@ public partial class EnemyViewModel : ViewModelBase
 
         Left = Enemy.Position.X * TileViewModel.TileSize + offset;
         Top = Enemy.Position.Y * TileViewModel.TileSize + offset;
+        OnPropertyChanged(nameof(HealthBarWidth));
+        OnPropertyChanged(nameof(HealthBarColor));
+        
     }
 
     private static IBrush ColorFor(string type) => type switch

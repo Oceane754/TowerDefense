@@ -23,11 +23,17 @@
 
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:EnemyViewModel">
-                <Ellipse Width="{Binding Size}"
-                         Height="{Binding Size}"
-                         Fill="{Binding Fill}"
-                         Stroke="Black"
-                         StrokeThickness="1" />
+                <Canvas Width="{Binding Size}" Height="{Binding Size}">
+                    <!-- Fond gris de la barre : montre les PV perdus -->
+                    <Rectangle Canvas.Top="-6" Height="4" Width="{Binding Size}" Fill="DimGray" />
+                    <!-- Barre de vie : largeur et couleur selon les PV restants -->
+                    <Rectangle Canvas.Top="-6" Height="4"
+                               Width="{Binding HealthBarWidth}"
+                               Fill="{Binding HealthBarColor}" />
+                    <!-- Le rond de l'ennemi -->
+                    <Ellipse Width="{Binding Size}" Height="{Binding Size}"
+                             Fill="{Binding Fill}" Stroke="Black" StrokeThickness="1" />
+                </Canvas>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>
