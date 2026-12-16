@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using TowerDefense.Core.models;
 using TowerDefense.Core.Loading;
 using TowerDefense.Core.Towers;
@@ -24,6 +25,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch = new();
     private readonly WaveManager _waves;
+    private readonly IScoreStore _scoreStore;
 
 
     // Ce que la vue va binder pour afficher la carte, l'or, les PV, les tours et le menu.
@@ -36,12 +38,31 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ElapsedText { get; set; } = "";
 
-    public MainViewModel()
+    // Traiter la fin de partie : afficher GameOverView
+    [ObservableProperty]
+    public partial bool IsGameOver { get; set; }
+
+    [ObservableProperty]
+    public partial string ResultText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string FinalScoreText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial IReadOnlyList<string> HighScoreLines { get; set; } = Array.Empty<string>();
+
+    public event Action? RestartRequested;
+
+
+    public MainViewModel(IScoreStore scoreStore)
     {
+        _scoreStore = scoreStore;
+
         // Les fichiers de configuration
         var map = MapLoader.Load(ReadConfig("map.json"));
         var enemyStats = EnemyConfigLoader.Load(ReadConfig("enemies.json"));
         var wavesConfig = WaveLoader.Load(ReadConfig("waves.json"));
+        
 
         // La carte
         Map = new MapViewModel(map);
@@ -59,6 +80,9 @@ public partial class MainViewModel : ViewModelBase
         _waves.EnemySpawned += OnEnemySpawned;
 
         _gameLoop.Add(_waves);
+
+        // Observer
+        State.GamesOver += OnGameOver;
 
         // Le timer
         _timer = new DispatcherTimer { Interval = TickInterval};
@@ -141,4 +165,35 @@ public partial class MainViewModel : ViewModelBase
 
         ElapsedText = $"{wave}    Temps : {_gameLoop.TotalTime:F1} s";
     }
+
+    // Traiter la fin de partie et les scores
+    // Appelée par l'événement GamesOver du GameState, à la victoire ou à la défaite.
+    private void OnGameOver(GameStatus result)
+    {
+        _timer.Stop();
+
+        // On charge les anciens scores, on ajoute celui de cette partie, on enregistre.
+        var table = new HighScoreTable(_scoreStore.Load());
+        var entry = new ScoreEntry(State.Score, State.CurrentWave, result == GameStatus.Won, DateTime.Now);
+        int rank = table.Add(entry);
+        _scoreStore.Save(table.Entries);
+
+        // On prépare les textes de l'écran de fin.
+        ResultText = result == GameStatus.Won ? "Victoire !" : "Défaite...";
+        FinalScoreText = rank > 0
+            ? $"Score : {State.Score}  ({rank}e meilleur score)"
+            : $"Score : {State.Score}";
+
+
+        HighScoreLines = table.Entries
+            .Select((e, i) => $"{i + 1}. {e.Score} pts · vague {e.Wave} · {(e.Won ? "victoire" : "défaite")} · {e.Date:dd/MM HH:mm}")
+            .ToList();
+
+        // On affiche l'écran de fin.
+        IsGameOver = true;
+    }
+
+    // [RelayCommand] génère RestartCommand, que le bouton "Rejouer" appelle.
+    [RelayCommand]
+    private void Restart() => RestartRequested?.Invoke();
 }

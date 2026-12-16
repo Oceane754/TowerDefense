@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TowerDefense.App.ViewModels"
+             x:Class="TowerDefense.App.Views.GameOverView"
+             x:DataType="vm:MainViewModel"
+             IsVisible="{Binding IsGameOver}"
+             Foreground="Black">
+    <!-- Écran de fin, posé par-dessus le jeu dans MainWindow.
+         IsVisible="{Binding IsGameOver}" : invisible pendant la partie,
+         il apparaît dès que IsGameOver passe à true. -->
+
+    <!-- Fond noir semi-transparent : le jeu reste visible en dessous, assombri. -->
+    <Border Background="#AA000000">
+
+        <!-- La carte blanche au centre -->
+        <Border Background="White"
+                CornerRadius="8"
+                Padding="24"
+                MinWidth="320"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <StackPanel Spacing="10">
+
+                <TextBlock Text="{Binding ResultText}"
+                           FontSize="28" FontWeight="Bold"
+                           HorizontalAlignment="Center" />
+
+                <TextBlock Text="{Binding FinalScoreText}"
+                           FontSize="16"
+                           HorizontalAlignment="Center" />
+
+                <TextBlock Text="Meilleurs scores" FontWeight="Bold" Margin="0,8,0,0" />
+
+                <!-- Une ligne de texte par score (HighScoreLines est une liste de string). -->
+                <ItemsControl ItemsSource="{Binding HighScoreLines}" />
+
+                <Button Content="Rejouer"
+                        Command="{Binding RestartCommand}"
+                        HorizontalAlignment="Center"
+                        Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+    </Border>
+</UserControl>

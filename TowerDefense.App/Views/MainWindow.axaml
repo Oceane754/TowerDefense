@@ -6,17 +6,18 @@
         xmlns:views="using:TowerDefense.App.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="TowerDefense.App.Views.MainWindow"
-        x:DataType="vm:MainViewModel"
+        x:DataType="vm:AppViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="TowerDefense.App"
         SizeToContent="WidthAndHeight">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+        <!-- Le DataContext de la fenêtre est l'AppViewModel
+         Game = partie en cours (un MainViewModel).  -->
 
-    <views:GameView Margin="16" />
-
+         <!-- Panel : les deux vues sont empilées. Le jeu en dessous, l'écran de fin par-dessus
+         (invisible tant que la partie n'est pas terminée). -->
+    <Panel Margin="16">
+        <views:GameView DataContext="{Binding Game}" />
+        <views:GameOverView DataContext="{Binding Game}" />
+    </Panel>     
 </Window>
