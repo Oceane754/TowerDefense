@@ -20,45 +20,45 @@ public partial class MainViewModel : ViewModelBase
     // 60 images par seconde : 1000 ms / 60 = 16 ms entre 2 ticks.
     private static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(16);
 
-    // Temporairement un ennemi toutes les 2 sec pour tester l'affichage.
-    private const double TestSpawnInterval = 2.0;
-
     private readonly GameLoop _gameLoop = new();
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _stopwatch = new();
+    private readonly WaveManager _waves;
 
-    // Le chemin de la carte, que chaque nouvel ennemi doit suivre.
-    private readonly IReadOnlyList<Position> _path;
-
-    // Pour avoir un ennemi dès le départ pour le test.
-    private double _timeSinceLastSpawn = TestSpawnInterval;
-    private int _spawnedCount;
 
     // Ce que la vue va binder pour afficher la carte, l'or, les PV, les tours et le menu.
     public MapViewModel Map { get; }
     public GameState State { get; }
     public  HudViewModel Hud { get; }
     public TowerBoardViewModel Board { get; }
-
-    // ObservableCollection prévient la vue quand on ajoute ou retire un élément.
     public ObservableCollection<EnemyViewModel> Enemies { get; } = new();
 
     [ObservableProperty]
-    public partial string ElapsedText {get; set; } = "Temps : 0.0 s";
+    public partial string ElapsedText { get; set; } = "";
 
     public MainViewModel()
     {
+        // Les fichiers de configuration
+        var map = MapLoader.Load(ReadConfig("map.json"));
+        var enemyStats = EnemyConfigLoader.Load(ReadConfig("enemies.json"));
+        var wavesConfig = WaveLoader.Load(ReadConfig("waves.json"));
+
         // La carte
-        string path = Path.Combine(AppContext.BaseDirectory, "Config", "map.json");
-        string json = File.ReadAllText(path);
-        var map = MapLoader.Load(json);
         Map = new MapViewModel(map);
-        _path = map.Path;
 
         // L'état du jeu
         State = new GameState(map.StartingGold, map.BaseHealth);
         Hud = new HudViewModel(State);
         Board = new TowerBoardViewModel(State, map, TowerRegistry.CreateDefault(), _gameLoop);
+
+        // L'usine et les vagues
+        var factory = EnemyFactory.CreateDefault(map.Path, enemyStats);
+        _waves = new WaveManager(wavesConfig, factory, State);
+
+        // Observer
+        _waves.EnemySpawned += OnEnemySpawned;
+
+        _gameLoop.Add(_waves);
 
         // Le timer
         _timer = new DispatcherTimer { Interval = TickInterval};
@@ -67,6 +67,10 @@ public partial class MainViewModel : ViewModelBase
         _timer.Start();
 
     }
+
+    // Lecture des fichiers json
+    private static string ReadConfig(string fileName)
+        => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Config", fileName));
 
     // Le tick de jeu (60 fois par seconde)
     private void OnTick(object? sender, EventArgs e)
@@ -81,39 +85,18 @@ public partial class MainViewModel : ViewModelBase
         double deltaTime = _stopwatch.Elapsed.TotalSeconds;
         _stopwatch.Restart();
 
-       SpawnTestEnemy(deltaTime);
-       _gameLoop.Update(deltaTime);     // ennemis et tours avancent.
-        RefreshEnemies(); 
+       _gameLoop.Update(deltaTime);     // ennemis, tours et vagues avancent.
+        RefreshEnemies();
+        RefreshInfoText();
 
-        ElapsedText = $"Temps : {_gameLoop.TotalTime:F1} s";
     }
 
-
-    /// De manière temporaire : fait apparaître un ennemi toutes les 2 s, en alternant les 3 types.
-    /// Ce switch sur le type sera remplacé par une usine (Factory)
-    private void SpawnTestEnemy(double deltaTime)
+    // Les ennemis
+    private void OnEnemySpawned(IEnemy enemy)
     {
-        _timeSinceLastSpawn += deltaTime;
-        if (_timeSinceLastSpawn < TestSpawnInterval) return;
-        _timeSinceLastSpawn = 0;
-
-        IEnemy enemy = (_spawnedCount % 3) switch
-        {
-            0 => new FastEnemy(_path),
-            1 => new ArmoredEnemy(_path),
-            _ => new FlyingEnemy(_path)
-        };
-        _spawnedCount++;
-
-        AddEnemy(enemy);
-    }
-
-
-    private void AddEnemy(IEnemy enemy)
-    {
-       _gameLoop.Add(enemy);          
-        State.AddEnemy(enemy);                     // pour être vus par les tours.        
-        Enemies.Add(new EnemyViewModel(enemy));   // pour être dessinés.
+        // Le WaveManager l'a déjà ajouté au GameState.
+        _gameLoop.Add(enemy);                   
+        Enemies.Add(new EnemyViewModel(enemy));
     }
 
     private void RefreshEnemies()
@@ -146,5 +129,16 @@ public partial class MainViewModel : ViewModelBase
     {
         _gameLoop.Remove(vm.Enemy);
         Enemies.Remove(vm);
+    }
+
+    private void RefreshInfoText()
+    {
+        string wave = State.CurrentWave == 0
+            ? $"Vague 1 dans {_waves.TimeUntilNextWave:F0} s"
+            : _waves.TimeUntilNextWave > 0
+                ? $"Vague {State.CurrentWave}/{_waves.TotalWaves} terminée · suivante dans {_waves.TimeUntilNextWave:F0} s"
+                : $"Vague {State.CurrentWave}/{_waves.TotalWaves}";
+
+        ElapsedText = $"{wave}    Temps : {_gameLoop.TotalTime:F1} s";
     }
 }

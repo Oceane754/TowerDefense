@@ -1,0 +1,36 @@
+{
+  "timeBetweenWaves": 5,
+  "waves": [
+    {
+      "groups": [
+        { "type": "fast", "count": 5, "interval": 1.0 }
+      ]
+    },
+    {
+      "groups": [
+        { "type": "fast",    "count": 6, "interval": 0.8 },
+        { "type": "armored", "count": 2, "interval": 2.0 }
+      ]
+    },
+    {
+      "groups": [
+        { "type": "armored", "count": 3, "interval": 1.5 },
+        { "type": "flying",  "count": 4, "interval": 1.0 }
+      ]
+    },
+    {
+      "groups": [
+        { "type": "fast",    "count": 10, "interval": 0.5 },
+        { "type": "flying",  "count": 5,  "interval": 0.8 },
+        { "type": "armored", "count": 5,  "interval": 1.2 }
+      ]
+    },
+    {
+      "groups": [
+        { "type": "armored", "count": 8,  "interval": 1.0 },
+        { "type": "flying",  "count": 8,  "interval": 0.6 },
+        { "type": "fast",    "count": 15, "interval": 0.3 }
+      ]
+    }
+  ]
+}
