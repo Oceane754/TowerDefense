@@ -24,12 +24,12 @@ _Océane_
 
 ## 5. Design patterns
 ### 5.1 Factory – création des ennemis
-_Océane_
+Le jeu TowerDefense contient 3 types d'ennemis différents (résistant, rapide et volant). Le fichier générant les vagues d'ennemis ne contient que les mots-clés (armored, fast, flying), il faut pouvoir créer, à partir de ces mots clés, des objets IEnemy. La solution est de créer une classe dont le seul travail est de fabriquer des ennemis.
 
 ### 5.2 Observer – événements du jeu vers le ViewModel
 - Déjà utilisé côté App : l'événement `Tick` du `DispatcherTimer`, auquel `MainViewModel` s'abonne avec `+=`.
 - Prévu dans le Core : `EnemyKilled`, `BaseDamaged`, `WaveStarted` (dans `GameState`).
-- _À compléter._
+- 
 
 ### 5.3 Strategy – ciblage des tours
 _Pauline_
@@ -46,10 +46,12 @@ _Pauline_
 - Les cartes sont définies dans `Config/map.json` : on peut ajouter ou agrandir une carte sans modifier le code.
 - Ajouter un nouvel objet de jeu (ennemi, tour, projectile) ne demande pas de modifier `GameLoop`.
 - La classe `Enemy` ne connaît que l'interface `IStatusEffect` : on peut ajouter ou retirer des effets sans modifier la classe.
+- La classe `EnemyFactory` ne doit pas être modifiée pour ajouter un nouveau type d'ennemi.
 
 ### D – Inversion des dépendances
 - `GameLoop` dépend de l'interface `IGameObject`, pas des classes concrètes (`Enemy`, `Tower`…).
-- `Enemy`dépend de l'interface `IStatusEffect`.
+- `Enemy` dépend de l'interface `IStatusEffect`.
+- `JsonScoreStore`dépend de l'interface `IScoreStore`.
 
 ### Autres notions du cours utilisées
 - Encapsulation : le tableau des cases de `Map` est privé, accessible seulement via `GetTile`, `IsInside`, `IsBuildable`. Les PV et la position sont privés dans `Enemy`.
@@ -60,7 +62,10 @@ _Pauline_
 
 ## 7. Extensibilité
 ### 7.1 Ajouter un nouveau type d'ennemi
-_Océane_
+L'extensibilité du code permet d'ajouter un nouveau type d'ennemi en suivant ces 3 étapes :
+- Ajouter une classe dans `TowerDefense.Core/models`.
+- Ajouter une ligne de code `factory.Register()` prenant en paramètre un chemin et des stats dans le fichier `EnemyFactory`.
+- Ajouter une entrée dans le fichier `enemies.json`.
 
 ### 7.2 Ajouter un nouveau type de tour
 _Pauline_
