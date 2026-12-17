@@ -167,4 +167,20 @@ public class EnemyTests
         Assert.Equal(1.2, enemy.Position.X, 6); // 2 × 3/5
         Assert.Equal(1.6, enemy.Position.Y, 6); // 2 × 4/5
     }
+
+    [Fact]
+    public void Boss_GoesTwiceAsFast_WhenUnderHalfHealth()
+    {
+        var path = new[] { new Position(0, 0), new Position(100, 0) };
+        var boss = new BossEnemy(path, new EnemyStats(MaxHealth: 1000, Speed: 1.0, Reward: 100, BaseDamage: 10));
+
+        boss.Update(1);                       // vitesse normale : 1 case
+        Assert.Equal(1.0, boss.Position.X, 6);
+
+        boss.TakeDamage(600);                 // passe sous 50 % : rage
+        boss.Update(1);                       // vitesse doublée : 2 cases
+
+        Assert.True(boss.IsEnraged);
+        Assert.Equal(3.0, boss.Position.X, 6);
+    }
 }

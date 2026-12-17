@@ -52,7 +52,7 @@ public abstract class Enemy : IEnemy
 
         UpdateEffects(deltaTime);
 
-        Move(Speed * SpeedMultiplier * deltaTime);
+        Move(Speed * SpeedMultiplier * SpeedBonus * deltaTime);
     }
 
     private void Move(double distance)
@@ -94,6 +94,7 @@ public abstract class Enemy : IEnemy
     }
 
     protected virtual double ReduceDamage(double amount) => amount;
+    protected virtual double SpeedBonus => 1.0;
 
     public void ApplyEffect(IStatusEffect effect) => _effects.Add(effect);
 

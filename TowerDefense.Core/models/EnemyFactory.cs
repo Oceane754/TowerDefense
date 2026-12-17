@@ -27,6 +27,7 @@ public class EnemyFactory
         factory.Register("fast", (p, s) => new FastEnemy(p, s));
         factory.Register("armored", (p, s) => new ArmoredEnemy(p, s));
         factory.Register("flying", (p, s) => new FlyingEnemy(p, s));
+        factory.Register("boss", (p, s) => new BossEnemy(p, s));
 
         return factory;
     }

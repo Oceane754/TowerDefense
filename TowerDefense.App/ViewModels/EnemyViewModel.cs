@@ -58,6 +58,7 @@ public partial class EnemyViewModel : ViewModelBase
         "fast"    => Brushes.Gold,
         "armored" => Brushes.DimGray,
         "flying"  => Brushes.Crimson,
+        "boss" => Brushes.Purple,
         _         => Brushes.Black
     };
 }
