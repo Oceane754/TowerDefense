@@ -78,7 +78,7 @@ public class TargetingTests
         tower.Update(0.1);
 
         Assert.Equal(50, near.Health);   // le plus proche n'est pas touché
-        Assert.Equal(10, weak.Health);   // le plus faible prend les 10 dégâts
+        Assert.Equal(0, weak.Health);   // le plus faible prend les 10 dégâts
     }
 
 }

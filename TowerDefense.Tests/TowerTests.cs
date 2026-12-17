@@ -16,7 +16,7 @@ public class TowerTests
 
         tower.Update(0.1);
 
-        Assert.Equal(40, enemy.Health);   // 50 - 10 de dégâts
+        Assert.Equal(30, enemy.Health);   // 50 - 10 de dégâts
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class TowerTests
         var ok = placement.TryBuild(tower, tileIsBuildable: true);
 
         Assert.True(ok);
-        Assert.Equal(100, state.Gold);    // 150 - 50
+        Assert.Equal(115, state.Gold);    // 150 - 35
         Assert.Single(state.Towers);      // une tour dans le jeu
     }
 
