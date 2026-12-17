@@ -34,7 +34,7 @@
     },
     {
       "groups": [
-        { "type": "boss",    "count": 1,  "interval": 0 }
+        { "type": "boss",    "count": 2,  "interval": 1.5 }
       ]
     }
     

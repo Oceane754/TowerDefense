@@ -1,6 +1,6 @@
 {
   "fast":    { "maxHealth": 40,  "speed": 3.0, "reward": 5,  "baseDamage": 1 },
-  "armored": { "maxHealth": 130, "speed": 1.0, "reward": 15, "baseDamage": 3 },
-  "flying":  { "maxHealth": 60,  "speed": 2.0, "reward": 10, "baseDamage": 2 },
-  "boss":    { "maxHealth": 800, "speed": 0.6, "reward": 100, "baseDamage": 10 }
+  "armored": { "maxHealth": 130, "speed": 1.0, "reward": 20, "baseDamage": 3 },
+  "flying":  { "maxHealth": 60,  "speed": 2.0, "reward": 15, "baseDamage": 2 },
+  "boss":    { "maxHealth": 1700, "speed": 1.0, "reward": 100, "baseDamage": 10 }
 }
