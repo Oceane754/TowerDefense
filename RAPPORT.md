@@ -125,7 +125,9 @@ Le jeu TowerDefense contient 3 types d'ennemis différents (résistant, rapide e
 - 
 
 ### 5.3 Strategy – ciblage des tours
-_Pauline_
+Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match. Si on mettait tout ça dans un grand switch, on serait obligé de modifier la tour à chaque nouvelle règle.
+
+Pour éviter ce problème, on utilise le pattern Strategy, qui permet d'isoler chaque algorithme pour le rendre interchangeable. Chaque règle de ciblage devient donc une classe qui implémente ITargetingStrategy, avec son nom et sa méthode de sélection. La tour garde simplement une référence vers la stratégie active et lui délègue le choix à partir des ennemis à portée. En cours de partie, un simple bouton permet alors de la remplacer à la volée, par exemple pour passer sur WeakestTargeting. Les trois classes (ClosestTargeting, WeakestTargeting et FurthestTargeting) ne diffèrent finalement que par leur critère de tri.
 
 ### 5.4 Decorator / composition – effets de statut
 _Pauline_
