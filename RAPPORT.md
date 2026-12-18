@@ -1,13 +1,7 @@
 # Rapport – Projet Tower Defense
 
 ## 1. Introduction
-Ce projet a été réalisé dans le cadre du cours de programmation orientée objet. L'objectif était de développer un jeu de type Tower Defense en C# avec Avalonia UI. 
-
-Le Tower Defense est un jeu de stratégie. Des vagues d'ennemis avancent le long d'un chemin vers la base du joueur, qui doit les arrêter. Pour cela, le joueur dispose d'un peu d'or, qu'il dépense pour construire des tours. Il gagne de l'or en éliminant des ennemis, et peut améliorer ou revendre ses tours. La partie est gagnée lorsque toutes les vagues d'ennemis sont éliminées, et perdue lorsque la base est détruite.
-
-Notre jeu propose 3 types de tours (tir simple, dégâts de zone, ralentissement) et 4 types d'ennemis (rapide, blindé, volant, boss final). Les vagues, les cartes et les statistiques des ennemis sont lues dans des fichiers JSON. Les meilleurs scores sont sauvegardés.
-
-Le sujet impose deux contraintes de conception. La logique du jeu doit être séparée de l'interface, pour être testable sans Avalonia. Il doit aussi être facile d'ajouter de nouveaux types de tours, d'ennemis ou de cartes sans modifier l'existant. Nous avons donc séparé le projet en trois parties (logique, interface MVVM, tests) et utilisé plusieurs design patterns.
+_Ensemble_
 
 ## 2. Fonctionnalité supplémentaire : Boss final
 Pour corser la fin de partie, on a ajouté un boss final de 1500 PV qui n'arrive qu'après les cinq premières vagues. À ce stade du jeu, le joueur possède déjà plusieurs tours très améliorées, ce qui faisait qu'un seul boss encaissait trop de dégâts d'un coup. Il tombait beaucoup trop vite. Pour garder un vrai défi, la vague 6 envoie donc deux boss en même temps afin de mieux répartir les tirs. En plus de sa grande résistance, le boss accélère dès qu'il passe sous la barre des 50 % de PV. Cela oblige le joueur à réagir en direct au lieu de compter uniquement sur son placement initial.
@@ -116,10 +110,134 @@ Côté création, `TowerRegistry` et `EnemyFactory` fabriquent les tours et les 
 `TowerPlacement` gère l'achat, l'amélioration et la revente sur ce même état. Les scores passent, eux, par l'interface `IScoreStore`.
 
 ### 4.2 Diagramme de séquences : un tick de la boucle de jeu
-_Océane_
+
+Ce diagramme montre ce qui se passe à chaque tick, environ 60 fois par seconde.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant T as DispatcherTimer
+    participant VM as MainViewModel
+    participant GL as GameLoop
+    participant WM as WaveManager
+    participant F as EnemyFactory
+    participant E as Enemy
+    participant TW as Towers
+    participant GS as GameState
+    participant HUD as HudViewModel
+
+    T->>VM: Tick (toutes les 16 ms)
+    VM->>GS: Status
+    alt partie terminée
+        VM->>T: Stop()
+    else partie en cours
+        VM->>VM: deltaTime = temps écoulé (Stopwatch)
+        VM->>GL: Update(deltaTime)
+        GL->>WM: Update(deltaTime)
+        opt moment de faire apparaître un ennemi
+            WM->>F: Create(type)
+            F-->>WM: nouvel IEnemy
+            WM->>GS: AddEnemy(ennemi)
+            WM-->>VM: EnemySpawned(ennemi)
+            VM->>GL: Add(ennemi)
+            VM->>VM: Enemies.Add(EnemyViewModel)
+        end
+        loop pour chaque ennemi
+            GL->>E: Update(deltaTime)
+            E->>E: effets de statut puis Move()
+        end
+        loop pour chaque tour
+            GL->>TW: Update(deltaTime)
+            TW->>E: TakeDamage(dégâts)
+        end
+        VM->>VM: RefreshEnemies()
+        loop pour chaque EnemyViewModel
+            alt ennemi mort
+                VM->>GS: RegisterEnemyKilled(ennemi)
+                GS-->>HUD: GoldChanged(or)
+                VM->>GL: Remove(ennemi)
+            else ennemi arrivé à la base
+                VM->>GS: DamageBase(ennemi)
+                GS-->>HUD: BaseDamaged(PV)
+                opt PV de la base à 0
+                    GS-->>VM: GamesOver(Lost)
+                end
+                VM->>GL: Remove(ennemi)
+            else ennemi toujours en jeu
+                VM->>VM: Refresh() (position, barre de vie)
+            end
+        end
+        VM->>VM: RefreshInfoText() (vague, temps)
+    end
+```
+
+**Déroulement :**
+1. Le `DispatcherTimer` (Avalonia) déclenche l'événement `Tick`. Le `MainViewModel` y est abonné.
+2. Si la partie est terminée, le timer est arrêté. Sinon, le `MainViewModel` mesure
+   le temps réel écoulé depuis le tick précédent (`deltaTime`) avec un `Stopwatch`.
+3. La `GameLoop` (Core) appelle `Update(deltaTime)` sur chaque `IGameObject`, dans l'ordre d'ajout :
+   - le `WaveManager` décide s'il faut faire apparaître un ennemi. Si oui, il le fait fabriquer
+     par l'`EnemyFactory` (pattern Factory), l'ajoute au `GameState`, puis déclenche l'événement
+     `EnemySpawned` (pattern Observer). Le `MainViewModel` ajoute alors l'ennemi à la boucle et à l'écran ;
+   - chaque ennemi met à jour ses effets de statut, puis avance de `vitesse × deltaTime` le long du chemin ;
+   - chaque tour choisit une cible et lui inflige des dégâts
+4. Le `MainViewModel` parcourt les ennemis affichés :
+   - un ennemi mort est compté par le `GameState` (or et score), qui déclenche `GoldChanged` vers le HUD ;
+   - un ennemi arrivé à la base abîme la base : `BaseDamaged` met à jour le HUD,
+     et `GamesOver` est déclenché si les PV tombent à 0 ;
+   - les autres ennemis mettent à jour leur position en pixels et leur barre de vie.
+5. Le texte d'information (vague, temps) est mis à jour.
+
+Le Core (`GameLoop`, `WaveManager`, `Enemy`, `GameState`) ne connaît pas l'interface :
+il communique avec les ViewModels uniquement par des événements.
 
 ### 4.3 Diagramme d'activité : déroulement d'une vague
-_Océane_
+
+Ce diagramme montre le déroulement d'une partie, vague après vague,
+jusqu'à la victoire ou la défaite.
+
+```mermaid
+flowchart TD
+    A([Début de la partie]) --> B["Pause entre les vagues<br/>(décompte de TimeBetweenWaves)<br/>la joueuse construit ses tours"]
+    B --> C{Pause terminée ?}
+    C -- non --> B
+    C -- oui --> D["Démarrer la vague suivante<br/>GameState.StartWave"]
+    D --> E["Les ennemis avancent,<br/>les tours tirent"]
+    E --> F{"Reste-t-il des ennemis à faire apparaître<br/>et l'intervalle est-il écoulé ?"}
+    F -- oui --> G["EnemyFactory crée l'ennemi<br/>événement EnemySpawned"]
+    F -- non --> H
+    G --> H{Un ennemi atteint la base ?}
+    H -- oui --> I["DamageBase :<br/>les PV de la base diminuent"]
+    I --> J{PV de la base à 0 ?}
+    J -- oui --> K["Défaite<br/>événement GamesOver"]
+    J -- non --> L
+    H -- non --> L{Un ennemi est tué ?}
+    L -- oui --> M["RegisterEnemyKilled :<br/>or et score augmentent"]
+    L -- non --> N
+    M --> N{"Tous les ennemis de la vague sont apparus<br/>et aucun n'est encore en jeu ?"}
+    N -- non --> E
+    N -- oui --> O{Était-ce la dernière vague ?}
+    O -- non --> B
+    O -- oui --> P["Victoire<br/>GameState.Win, événement GamesOver"]
+    K --> Q["Enregistrer le score (highscores.json)<br/>afficher l'écran de fin"]
+    P --> Q
+    Q --> R{La joueuse clique sur Rejouer ?}
+    R -- oui --> A
+    R -- non --> S([Fin])
+```
+
+**Déroulement :**
+1. Avant chaque vague, une pause (`TimeBetweenWaves`, lue dans `waves.json`) laisse à la joueuse
+   le temps de construire des tours.
+2. Au début de la vague, `GameState.StartWave` met à jour le numéro de vague.
+3. À chaque tick, les ennemis avancent et les tours tirent. Le `WaveManager` fait apparaître
+   les ennemis des groupes de la vague, un toutes les `Interval` secondes, via l'`EnemyFactory`.
+4. Un ennemi qui atteint la base lui retire des PV. Si les PV tombent à 0, la partie est perdue.
+5. Un ennemi tué rapporte de l'or et des points.
+6. La vague est terminée quand tous ses ennemis sont apparus et qu'il n'en reste plus en jeu.
+   Si c'était la dernière vague, la partie est gagnée. Sinon, une nouvelle pause commence.
+7. À la fin de la partie (victoire ou défaite), le score est enregistré dans `highscores.json`
+   et l'écran de fin affiche le classement. Le bouton « Rejouer » crée une nouvelle partie.
 
 ## 5. Design patterns
 ### 5.1 Factory – création des ennemis
@@ -226,4 +344,14 @@ Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent. Le princip
 
 
 ## 8. Conclusion
-_Ensemble_
+
+Le jeu réalisé répond à l'ensemble des fonctionnalités demandées : une carte chargée depuis un fichier, des vagues d'ennemis configurables à difficulté croissante, trois types d'ennemis et trois types de tours aux comportements différents. Le jeu permet également de construire, améliorer et revendre des tours ainsi que le choix de différentes stratégies de ciblage. Il y a également une gestion de la victoire, de la défaite et la sauvegarde persistante des meilleurs scores. Concernant la fonctionnalité supplémentaire, le jeu propose deux boss finaux.
+
+La séparation entre le Core et l'App a été effectuée avec le pattern MVVM (Model-View-ViewModel).
+Toute la logique du jeu est testable sans interface graphique, et les tests unitaires ont permis de vérifier les déplacements, les vagues et les scores indépendamment de l'affichage.
+Les design patterns (Factory, Observer, Strategy) et les fichiers de configuration JSON rendent le jeu extensible : un nouvel ennemi ou une nouvelle tour s'ajoute sans modifier le code existant.
+
+La principale difficulté a été la coordination à deux sur les fichiers communs, en particulier
+le `MainViewModel`, où se rejoignent les deux parties du projet. Un conflit de fusion nous a appris à faire systématiquement un `git pull` avant de travailler et à prévenir l'autre avant de modifier un fichier partagé.
+
+Plusieurs améliorations seraient possibles : des graphismes plus soignés, de nouveaux types d'ennemis et de tours ou encore un éditeur de cartes.
