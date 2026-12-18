@@ -166,19 +166,27 @@ Le code est ouvert à l'extension, fermé à la modification :
 - Les cartes, les statistiques des ennemis et les vagues sont dans des fichiers JSON : on peut les changer sans modifier le code.
 - Ajouter un nouvel objet de jeu (ennemi, tour, projectile) ne demande pas de modifier `GameLoop`.
 - La classe `Enemy` ne connaît que l'interface `IStatusEffect` : on peut ajouter ou retirer des effets sans modifier la classe.
-- Ajouter un type d'ennemi demande une ligne d'enregistrement dans `EnemyFactory`, mais la logique de création (`Create`) et le `WaveManager` restent inchangés
+- Ajouter un type d'ennemi demande une ligne d'enregistrement dans `EnemyFactory`, mais la logique de création (`Create`) et le `WaveManager` restent inchangés.
+
+### L – Substitution de Liskov
+Un type peu être remplaçé par un sous-type :
+Toutes les sous-classes de `Enemy` (`FastEnemy`, `ArmoredEnemy`, `FlyingEnemy`, `BossEnemy`) peuvent être utilisées partout où un `IEnemy` est attendu : la boucle de jeu, le `GameState` et les tours les traitent toutes de la même façon. 
+
+### I – Ségrégation des interfaces
+Les interfaces sont petites et ciblées : `IGameObject` ne contient que `Update`,`IScoreStore` que `Load` et `Save`, `IStatusEffect` que ce dont un ennemi a besoin.
 
 ### D – Inversion des dépendances
+Les classes dépendent d'interfaces et non de classes concrètes :
 - `GameLoop` dépend de l'interface `IGameObject`, pas des classes concrètes (`Enemy`, `Tower`…).
 - `Enemy` dépend de l'interface `IStatusEffect`.
-- `JsonScoreStore`dépend de l'interface `IScoreStore`.
+- `MainViewModel` dépend de `IScoreStore` ; `JsonScoreStore` en est une implémentation.
 
 ### Autres notions du cours utilisées
-- Encapsulation : le tableau des cases de `Map` est privé, accessible seulement via `GetTile`, `IsInside`, `IsBuildable`. Les PV et la position sont privés dans `Enemy`.
-- Immuabilité : `TileViewModel` n'a que des propriétés en lecture seule.
+- Encapsulation : le tableau des cases de `Map` est privé, accessible seulement via `GetTile`, `IsInside`, `IsBuildable`. Les PV et la position sont privés dans `Enemy`(`private set`).
+- Immuabilité : `TileViewModel` n'a que des propriétés en lecture seule. `EnemyStats`, `ScoreEntry` et `WaveConfig` sont des `record`.
 - Membre de classe : `TileViewModel.TileSize` (constante commune à toutes les cases).
 - Classe abstraite : `Enemy`
-- Héritage/Polymorphisme : `ArmoredEnemy`, `FlyingEnemy`
+- Héritage/Polymorphisme : `ArmoredEnemy` redéfinit `ReduceDamage`, `FlyingEnemy` redéfinit son trajet et `IsFlying`, `BossEnemy` redéfinit `SpeedBonus`.
 
 ## 7. Extensibilité
 ### 7.1 Ajouter un nouveau type d'ennemi
