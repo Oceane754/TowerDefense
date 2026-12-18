@@ -19,103 +19,6 @@ _Pauline_
 classDiagram
     direction TB
 
-    class IGameObject {
-        <<interface>>
-        +Update(deltaTime)
-    }
-    class IEnemy {
-        <<interface>>
-        +Health
-        +IsAlive
-        +DistanceTraveled
-        +TakeDamage(amount)
-        +ApplyEffect(effect)
-    }
-    class ITower {
-        <<interface>>
-        +Range
-        +Damage
-        +FireRate
-        +Level
-        +TargetingStrategy
-        +Fired event
-        +Upgrade()
-    }
-    class ITargetingStrategy {
-        <<interface>>
-        +SelectTarget(tower, enemies)
-    }
-    class IStatusEffect {
-        <<interface>>
-        +SpeedMultiplier
-        +IsExpired
-        +Update(deltaTime)
-    }
-
-    class TowerBase {
-        <<abstract>>
-        +Update(deltaTime)
-        #Fire(target)*
-    }
-    class BasicTower
-    class SplashTower
-    class SlowTower
-
-    class ClosestTargeting
-    class WeakestTargeting
-    class FurthestTargeting
-    class SlowEffect
-
-    class Enemy {
-        <<abstract>>
-    }
-
-    class TowerRegistry {
-        +Register(type, factory)
-        +Create(type, position, state)
-    }
-    class TowerPlacement {
-        +TryBuild(tower, tileIsBuildable)
-        +TryUpgrade(tower)
-        +Sell(tower)
-    }
-    class GameState {
-        +Gold
-        +Enemies
-        +Towers
-    }
-
-    IGameObject <|-- IEnemy
-    IGameObject <|-- ITower
-    ITower <|.. TowerBase
-    TowerBase <|-- BasicTower
-    TowerBase <|-- SplashTower
-    TowerBase <|-- SlowTower
-    ITargetingStrategy <|.. ClosestTargeting
-    ITargetingStrategy <|.. WeakestTargeting
-    ITargetingStrategy <|.. FurthestTargeting
-    IStatusEffect <|.. SlowEffect
-    IEnemy <|.. Enemy
-
-    TowerBase --> ITargetingStrategy : cible via
-    TowerBase --> GameState : lit les ennemis
-    SlowTower ..> IStatusEffect : applique
-    Enemy o-- IStatusEffect : effets actifs
-    TowerRegistry ..> ITower : fabrique
-    TowerPlacement --> GameState : or et tours
-    TowerPlacement ..> ITower : construit, améliore, vend
-    GameState o-- IEnemy
-    GameState o-- ITower
-```
-Ce diagramme présente l'architecture de nos tours. Tout repose sur trois contrats : ITower, ITargetingStrategy et IStatusEffect.
-Les trois types de tours héritent de la classe abstraite TowerBase. Elle regroupe toute la logique commune : la cadence de tir, le choix de la cible, les améliorations et la revente. Chaque tour n'a donc plus qu'à définir sa propre méthode Fire.
-Pour viser, les tours s'appuient sur une stratégie interchangeable. On a le choix entre trois options : ClosestTargeting, WeakestTargeting et FurthestTargeting. De son côté, la SlowTower applique des effets de statut aux ennemis, qui tiennent eux-mêmes leur liste à jour.
-Enfin, deux classes gèrent le cycle de vie : TowerRegistry crée les tours à partir de leur nom, tandis que TowerPlacement applique les règles d'achat, d'amélioration et de revente dans le GameState.
-
-```mermaid
-classDiagram
-    direction TB
-
     class ITower {
         <<interface>>
     }
@@ -176,6 +79,95 @@ classDiagram
     TowerRegistry ..> ITower : fabrique
     EnemyFactory ..> IEnemy : fabrique
     TowerPlacement ..> ITower : construit, améliore, vend
+```
+```mermaid
+classDiagram
+    direction TB
+
+    class IGameObject {
+        <<interface>>
+    }
+
+    class ITower {
+        <<interface>>
+    }
+    class TowerBase {
+        <<abstract>>
+        #Fire(target)*
+    }
+    class BasicTower
+    class SplashTower
+    class SlowTower
+
+    class ITargetingStrategy {
+        <<interface>>
+    }
+    class ClosestTargeting
+    class WeakestTargeting
+    class FurthestTargeting
+
+    class IStatusEffect {
+        <<interface>>
+    }
+    class SlowEffect
+
+    class IEnemy {
+        <<interface>>
+    }
+    class Enemy {
+        <<abstract>>
+    }
+    class FastEnemy
+    class ArmoredEnemy
+    class FlyingEnemy
+    class BossEnemy
+
+    class TowerRegistry
+    class TowerPlacement
+    class EnemyFactory
+    class WaveManager
+    class GameLoop
+    class GameState
+
+    class IScoreStore {
+        <<interface>>
+    }
+    class JsonScoreStore
+
+    IGameObject <|-- ITower
+    IGameObject <|-- IEnemy
+    IGameObject <|.. WaveManager
+
+    ITower <|.. TowerBase
+    TowerBase <|-- BasicTower
+    TowerBase <|-- SplashTower
+    TowerBase <|-- SlowTower
+
+    ITargetingStrategy <|.. ClosestTargeting
+    ITargetingStrategy <|.. WeakestTargeting
+    ITargetingStrategy <|.. FurthestTargeting
+    IStatusEffect <|.. SlowEffect
+
+    IEnemy <|.. Enemy
+    Enemy <|-- FastEnemy
+    Enemy <|-- ArmoredEnemy
+    Enemy <|-- FlyingEnemy
+    Enemy <|-- BossEnemy
+
+    IScoreStore <|.. JsonScoreStore
+
+    TowerBase --> ITargetingStrategy : cible via
+    SlowTower ..> IStatusEffect : applique
+    Enemy o-- IStatusEffect : effets actifs
+    TowerRegistry ..> ITower : fabrique
+    EnemyFactory ..> IEnemy : fabrique
+    TowerPlacement ..> ITower : construit, améliore, vend
+    TowerPlacement --> GameState : or et tours
+    WaveManager --> EnemyFactory : fabrique via
+    WaveManager --> GameState : ajoute les ennemis
+    GameLoop o-- IGameObject : met à jour
+    GameState o-- IEnemy
+    GameState o-- ITower
 ```
 
 ### 4.2 Diagramme de séquences : un tick de la boucle de jeu
