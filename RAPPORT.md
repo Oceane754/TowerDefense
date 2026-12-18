@@ -112,6 +112,72 @@ Les trois types de tours héritent de la classe abstraite TowerBase. Elle regrou
 Pour viser, les tours s'appuient sur une stratégie interchangeable. On a le choix entre trois options : ClosestTargeting, WeakestTargeting et FurthestTargeting. De son côté, la SlowTower applique des effets de statut aux ennemis, qui tiennent eux-mêmes leur liste à jour.
 Enfin, deux classes gèrent le cycle de vie : TowerRegistry crée les tours à partir de leur nom, tandis que TowerPlacement applique les règles d'achat, d'amélioration et de revente dans le GameState.
 
+```mermaid
+classDiagram
+    direction TB
+
+    class ITower {
+        <<interface>>
+    }
+    class TowerBase {
+        <<abstract>>
+        #Fire(target)*
+    }
+    class BasicTower
+    class SplashTower
+    class SlowTower
+
+    class ITargetingStrategy {
+        <<interface>>
+    }
+    class ClosestTargeting
+    class WeakestTargeting
+    class FurthestTargeting
+
+    class IStatusEffect {
+        <<interface>>
+    }
+    class SlowEffect
+
+    class IEnemy {
+        <<interface>>
+    }
+    class Enemy {
+        <<abstract>>
+    }
+    class FastEnemy
+    class ArmoredEnemy
+    class FlyingEnemy
+    class BossEnemy
+
+    class TowerRegistry
+    class TowerPlacement
+    class EnemyFactory
+
+    ITower <|.. TowerBase
+    TowerBase <|-- BasicTower
+    TowerBase <|-- SplashTower
+    TowerBase <|-- SlowTower
+
+    ITargetingStrategy <|.. ClosestTargeting
+    ITargetingStrategy <|.. WeakestTargeting
+    ITargetingStrategy <|.. FurthestTargeting
+    IStatusEffect <|.. SlowEffect
+
+    IEnemy <|.. Enemy
+    Enemy <|-- FastEnemy
+    Enemy <|-- ArmoredEnemy
+    Enemy <|-- FlyingEnemy
+    Enemy <|-- BossEnemy
+
+    TowerBase --> ITargetingStrategy : cible via
+    SlowTower ..> IStatusEffect : applique
+    Enemy o-- IStatusEffect : effets actifs
+    TowerRegistry ..> ITower : fabrique
+    EnemyFactory ..> IEnemy : fabrique
+    TowerPlacement ..> ITower : construit, améliore, vend
+```
+
 ### 4.2 Diagramme de séquences : un tick de la boucle de jeu
 _Océane_
 
