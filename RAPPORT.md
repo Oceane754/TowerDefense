@@ -146,12 +146,17 @@ L'émetteur ne connaît pas ses abonnés.
 - `DispatcherTimer.Tick` (Avalonia) → `MainViewModel.OnTick` fait avancer le jeu 60 fois par seconde.
 
 ### 5.3 Strategy – ciblage des tours
-Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match. Si on mettait tout ça dans un grand `switch`, on serait obligé de modifier la tour à chaque nouvelle règle.
+Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match.Avec un grand `switch` dans la tour, il faudrait la modifier à chaque nouvelle règle, et tous les critères seraient mélangés dans une même méthode.
 
-Pour éviter ce problème, on utilise le pattern Strategy, qui permet d'isoler chaque algorithme pour le rendre interchangeable. Chaque règle de ciblage devient donc une classe qui implémente `ITargetingStrategy`, avec son nom et sa méthode de sélection. La tour garde simplement une référence vers la stratégie active et lui délègue le choix à partir des ennemis à portée. En cours de partie, un simple bouton permet alors de la remplacer à la volée, par exemple pour passer sur `WeakestTargeting`. Les trois classes (`ClosestTargeting`, `WeakestTargeting` et `FurthestTargeting`) ne diffèrent finalement que par leur critère de tri.
+Le pattern Strategy isole chaque algorithme pour le rendre interchangeable. Chaque règle de ciblage est une classe qui implémente `ITargetingStrategy`. Elle expose un nom qui s'affiche directement sur le bouton. Elle propose aussi une méthode `SelectTarget`. Celle-ci reçoit la tour et la liste des ennemis à portée, puis renvoie la cible choisie, ou rien s'il n'y en a pas. Les trois classes (`ClosestTargeting`, `WeakestTargeting`, `FurthestTargeting`) ne diffèrent que par leur critère de tri.
 
-### 5.4 Decorator / composition – effets de statut
-_Pauline_
+La tour ne contient pas elle-même la règle de ciblage. Elle garde un objet « stratégie » et lui demande de choisir la cible parmi les ennemis à portée. Elle ne sait pas quelle règle il applique. Par défaut, c'est « le plus proche ». Quand le joueur clique sur un bouton du menu, on remplace simplement cet objet par un autre, par exemple « le plus faible », et la tour change de comportement sans être modifiée.
+
+Avantages.
+- Chaque règle est isolée, donc testable seule.
+- Ajouter une règle ne modifie aucune tour.
+- Changer de stratégie en cours de partie est une simple affectation.
+
 
 ## 6. Principes SOLID
 ### S – Responsabilité unique
