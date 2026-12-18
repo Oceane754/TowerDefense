@@ -4,7 +4,7 @@
 _Ensemble_
 
 ## 2. Fonctionnalité supplémentaire : Boss final
-_Pauline_
+Pour corser la fin de partie, on a ajouté un boss final. Il a 1500 PV. Il n'arrive qu'après les cinq premières vagues. À ce moment-là, le joueur a déjà des tours très améliorées. Un seul boss encaissait trop de dégâts d'un coup. Il tombait donc trop vite. Pour garder du défi, la vague 6 envoie deux boss. Les tirs des tours se répartissent ainsi entre eux. En plus de sa résistance, le boss a un autre réflexe. Il accélère dès qu'il passe sous la barre des 50 % de PV. Le joueur doit donc s'adapter en direct. Il ne peut plus compter uniquement sur son placement initial.
 
 ## 3. Architecture générale
 - Solution en 3 projets : `TowerDefense.Core` (logique du jeu, sans Avalonia), `TowerDefense.App` (interface Avalonia, MVVM), `TowerDefense.Tests` (tests unitaires du Core).
@@ -167,6 +167,7 @@ Toutes les tours héritent de TowerBase. Cette classe pose le cadre commun : cad
 Pour ajouter une tour, il suffit de deux étapes :
 - Créer une classe dérivée de TowerBase dans `TowerDefense.Core/Towers`. Elle fixe ses stats de départ, son nom et sa méthode Fire.
 - L'ajouter dans `TowerRegistry()` pour relier son nom à sa fabrique.
+
 Le menu « Construire » se remplit automatiquement depuis le registre. La tour est donc tout de suite jouable : achat, amélioration, revente et changement de cible en direct. Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent.
 
 ## 8. Conclusion
