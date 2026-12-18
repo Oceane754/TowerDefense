@@ -117,12 +117,33 @@ _Océane_
 
 ## 5. Design patterns
 ### 5.1 Factory – création des ennemis
-Le jeu TowerDefense contient 3 types d'ennemis différents (résistant, rapide et volant). Le fichier générant les vagues d'ennemis ne contient que les mots-clés (armored, fast, flying), il faut pouvoir créer, à partir de ces mots clés, des objets IEnemy. La solution est de créer une classe dont le seul travail est de fabriquer des ennemis.
+Le jeu contient plusieurs types d'ennemis (`fast`, `armored`, `flying`, `boss`). Le fichier `waves.json` ne contient que ces mots-clés, et les statistiques de chaque type sont dans `enemies.json`. Il faut transformer un mot-clé en un objet `IEnemy` concret, avec les bonnes statistiques et le chemin de la carte. Sans Factory, il faudrait effectuer cette transformation à chaque fois qu'on crée un ennemi.
+
+La classe `EnemyFactory` a pour seule responsabilité de fabriquer les ennemis. Elle contient un catalogue : pour chaque mot-clé, une fonction de création (`Func<IReadOnlyList<Position>, EnemyStats, IEnemy>`), enregistrée avec `Register`. La méthode `Create(type)` retrouve la fonction et les statistiques du type, puis renvoie un `IEnemy`.
+
+Le `WaveManager` lit les vagues et appelle `factory.Create("fast")`. Il ne connaît aucune classe concrète d'ennemi : il manipule uniquement l'interface `IEnemy`.
+
+**Avantages.**
+- Un seul endroit du code fabrique les ennemis.
+- Les statistiques viennent du fichier de configuration : on équilibre le jeu sans recompiler.
+- Ajouter un type d'ennemi ne modifie pas la logique de création (voir section 7.1).
+- Un type inconnu est détecté tout de suite, avec un message clair (`ArgumentException`).
 
 ### 5.2 Observer – événements du jeu vers le ViewModel
-- Déjà utilisé côté App : l'événement `Tick` du `DispatcherTimer`, auquel `MainViewModel` s'abonne avec `+=`.
-- Prévu dans le Core : `EnemyKilled`, `BaseDamaged`, `WaveStarted` (dans `GameState`).
-- 
+
+Le Core, la logique du jeu, doit signaler ce qui se passe à l'interface (un ennemi apparaît, la base est touchée, la partie se termine) mais sans dépendre d'elle pour que la logique du jeu soit testable sans Avalonia.
+Avec Observer, l'émetteur déclare un `event` et le déclenche avec `?.Invoke(...)` puis les abonnés s'inscrivent avec `+=`.
+L'émetteur ne connaît pas ses abonnés.
+
+**Utilisations dans le projet :**
+- `WaveManager.EnemySpawned` → `MainViewModel` ajoute l'ennemi à la boucle de jeu et à l'écran.
+  Le `WaveManager` ne connaît ni la `GameLoop` ni l'affichage.
+- `GameState.GamesOver` → `MainViewModel` arrête la partie, enregistre le score et affiche l'écran de fin.
+- `GameState.BaseDamaged` → `HudViewModel` met à jour les PV de la base. L'ennemi et le HUD communiquent ainsi sans se connaître.
+- `GameState.GoldChanged` → `HudViewModel` met à jour l'or.
+- `TowerMenuViewModel.TowerSold` → `TowerBoardViewModel` retire la tour vendue.
+- `MainViewModel.RestartRequested` → `AppViewModel` crée une nouvelle partie.
+- `DispatcherTimer.Tick` (Avalonia) → `MainViewModel.OnTick` fait avancer le jeu 60 fois par seconde.
 
 ### 5.3 Strategy – ciblage des tours
 Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match. Si on mettait tout ça dans un grand `switch`, on serait obligé de modifier la tour à chaque nouvelle règle.
@@ -134,14 +155,18 @@ _Pauline_
 
 ## 6. Principes SOLID
 ### S – Responsabilité unique
+Chaque classe à une responsabilité :
 - `MapLoader` lit le JSON, `Map` représente la carte, `MapViewModel` / `TileViewModel` la traduisent pour l'affichage.
 - `GameLoop` fait avancer le temps, le `DispatcherTimer` donne le rythme, `MainViewModel` coordonne.
+- `EnemyFactory` fabrique les ennemis, `WaveManager` décide quand les faire apparaître.
+- `HighScoreTable` gère le classement, `JsonScoreStore` l'enregistre dans un fichier.
 
 ### O – Ouvert/fermé
-- Les cartes sont définies dans `Config/map.json` : on peut ajouter ou agrandir une carte sans modifier le code.
+Le code est ouvert à l'extension, fermé à la modification :
+- Les cartes, les statistiques des ennemis et les vagues sont dans des fichiers JSON : on peut les changer sans modifier le code.
 - Ajouter un nouvel objet de jeu (ennemi, tour, projectile) ne demande pas de modifier `GameLoop`.
 - La classe `Enemy` ne connaît que l'interface `IStatusEffect` : on peut ajouter ou retirer des effets sans modifier la classe.
-- La classe `EnemyFactory` ne doit pas être modifiée pour ajouter un nouveau type d'ennemi.
+- Ajouter un type d'ennemi demande une ligne d'enregistrement dans `EnemyFactory`, mais la logique de création (`Create`) et le `WaveManager` restent inchangés
 
 ### D – Inversion des dépendances
 - `GameLoop` dépend de l'interface `IGameObject`, pas des classes concrètes (`Enemy`, `Tower`…).
@@ -157,10 +182,14 @@ _Pauline_
 
 ## 7. Extensibilité
 ### 7.1 Ajouter un nouveau type d'ennemi
-L'extensibilité du code permet d'ajouter un nouveau type d'ennemi en suivant ces 3 étapes :
+L'extensibilité du code permet d'ajouter un nouveau type d'ennemi en suivant ces 5 étapes :
 - Ajouter une classe dans `TowerDefense.Core/models`.
 - Ajouter une ligne de code `factory.Register()` prenant en paramètre un chemin et des stats dans le fichier `EnemyFactory`.
-- Ajouter une entrée dans le fichier `enemies.json`.
+- Ajouter ses statistiques dans le fichier `enemies.json`.
+- Ajouter l'ennemi dans une vague dans le fichier `waves.json`.
+- Attribuer une couleur à l'ennemi dans `EnemyViewModel.ColorFor`.
+
+Les éléments `WaveManager`, `GameLoop`, `GameState`, les tours, la méthode `EnemyFactory.Create` et l'affichage des ennemis n'ont pas dû être changés. Tant que le nouvel ennemi respecte l'interface `IEnemy`, il fonctionnera avec le reste du jeu.
 
 ### 7.2 Ajouter un nouveau type de tour
 Toutes les tours héritent de TowerBase. Cette classe pose le cadre commun : cadence de tir, recherche des ennemis, choix de la cible, niveaux et revente. Seule la méthode Fire change selon la tour. C'est le pattern Template Method.
@@ -169,6 +198,10 @@ Pour ajouter une tour, il suffit de deux étapes :
 - L'ajouter dans `TowerRegistry()` pour relier son nom à sa fabrique.
 
 Le menu « Construire » se remplit automatiquement depuis le registre. La tour est donc tout de suite jouable : achat, amélioration, revente et changement de cible en direct. Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent.
+
+### Autre exemple
+`WaveStarted` et `EnemyKilled` sont des événements déclenchés par `GameState`. On pourrait ajouter un nouvel élément d'interface qui s'y abonnerait et provoquerait une réaction.
+
 
 ## 8. Conclusion
 _Ensemble_
