@@ -4,7 +4,7 @@
 _Ensemble_
 
 ## 2. Fonctionnalité supplémentaire : Boss final
-Pour corser la fin de partie, on a ajouté un boss final. Il a 1500 PV. Il n'arrive qu'après les cinq premières vagues. À ce moment-là, le joueur a déjà des tours très améliorées. Un seul boss encaissait trop de dégâts d'un coup. Il tombait donc trop vite. Pour garder du défi, la vague 6 envoie deux boss. Les tirs des tours se répartissent ainsi entre eux. En plus de sa résistance, le boss a un autre réflexe. Il accélère dès qu'il passe sous la barre des 50 % de PV. Le joueur doit donc s'adapter en direct. Il ne peut plus compter uniquement sur son placement initial.
+Pour corser la fin de partie, on a ajouté un boss final de 1500 PV qui n'arrive qu'après les cinq premières vagues. À ce stade du jeu, le joueur possède déjà plusieurs tours très améliorées, ce qui faisait qu'un seul boss encaissait trop de dégâts d'un coup. Il tombait beaucoup trop vite. Pour garder un vrai défi, la vague 6 envoie donc deux boss en même temps afin de mieux répartir les tirs. En plus de sa grande résistance, le boss accélère dès qu'il passe sous la barre des 50 % de PV. Cela oblige le joueur à réagir en direct au lieu de compter uniquement sur son placement initial.
 
 ## 3. Architecture générale
 - Solution en 3 projets : `TowerDefense.Core` (logique du jeu, sans Avalonia), `TowerDefense.App` (interface Avalonia, MVVM), `TowerDefense.Tests` (tests unitaires du Core).
