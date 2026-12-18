@@ -14,72 +14,6 @@ _Pauline_
 
 ## 4. Diagrammes
 ### 4.1 Diagramme de classes
-_Pauline_
-```mermaid
-classDiagram
-    direction TB
-
-    class ITower {
-        <<interface>>
-    }
-    class TowerBase {
-        <<abstract>>
-        #Fire(target)*
-    }
-    class BasicTower
-    class SplashTower
-    class SlowTower
-
-    class ITargetingStrategy {
-        <<interface>>
-    }
-    class ClosestTargeting
-    class WeakestTargeting
-    class FurthestTargeting
-
-    class IStatusEffect {
-        <<interface>>
-    }
-    class SlowEffect
-
-    class IEnemy {
-        <<interface>>
-    }
-    class Enemy {
-        <<abstract>>
-    }
-    class FastEnemy
-    class ArmoredEnemy
-    class FlyingEnemy
-    class BossEnemy
-
-    class TowerRegistry
-    class TowerPlacement
-    class EnemyFactory
-
-    ITower <|.. TowerBase
-    TowerBase <|-- BasicTower
-    TowerBase <|-- SplashTower
-    TowerBase <|-- SlowTower
-
-    ITargetingStrategy <|.. ClosestTargeting
-    ITargetingStrategy <|.. WeakestTargeting
-    ITargetingStrategy <|.. FurthestTargeting
-    IStatusEffect <|.. SlowEffect
-
-    IEnemy <|.. Enemy
-    Enemy <|-- FastEnemy
-    Enemy <|-- ArmoredEnemy
-    Enemy <|-- FlyingEnemy
-    Enemy <|-- BossEnemy
-
-    TowerBase --> ITargetingStrategy : cible via
-    SlowTower ..> IStatusEffect : applique
-    Enemy o-- IStatusEffect : effets actifs
-    TowerRegistry ..> ITower : fabrique
-    EnemyFactory ..> IEnemy : fabrique
-    TowerPlacement ..> ITower : construit, améliore, vend
-```
 ```mermaid
 classDiagram
     direction TB
@@ -169,6 +103,11 @@ classDiagram
     GameState o-- IEnemy
     GameState o-- ITower
 ```
+Ce diagramme résume les classes clés du jeu. Les interfaces posent les contrats entre les différents modules.
+Les tours héritent de TowerBase. Cette classe abstraite fixe le déroulement et laisse Fire à chaque tour (Template Method). Pour viser, chacune s'appuie sur une stratégie interchangeable (Strategy).
+Les ennemis héritent de Enemy. Ils gardent leur liste d'effets de statut par composition.
+Côté création, TowerRegistry et EnemyFactory fabriquent les tours et les ennemis (Factory). WaveManager est un IGameObject mis à jour par la GameLoop. Il appelle la fabrique pour lancer les vagues et ajoute les ennemis au GameState.
+TowerPlacement gère l'achat, l'amélioration et la revente sur ce même état. Les scores passent, eux, par l'interface IScoreStore.
 
 ### 4.2 Diagramme de séquences : un tick de la boucle de jeu
 _Océane_
