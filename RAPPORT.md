@@ -205,12 +205,14 @@ L'extensibilité du code permet d'ajouter un nouveau type d'ennemi en suivant ce
 Les éléments `WaveManager`, `GameLoop`, `GameState`, les tours, la méthode `EnemyFactory.Create` et l'affichage des ennemis n'ont pas dû être changés. Tant que le nouvel ennemi respecte l'interface `IEnemy`, il fonctionnera avec le reste du jeu.
 
 ### 7.2 Ajouter un nouveau type de tour
-Toutes les tours héritent de TowerBase. Cette classe pose le cadre commun : cadence de tir, recherche des ennemis, choix de la cible, niveaux et revente. Seule la méthode Fire change selon la tour. C'est le pattern Template Method.
+Toutes les tours héritent de `TowerBase`. Cette classe pose le cadre commun : cadence de tir, recherche des ennemis à portée, choix de la cible, niveaux et revente. Seule l'étape du tir change d'une tour à l'autre, dans la méthode `Fire`. C'est le pattern Template Method.
+
 Pour ajouter une tour, il suffit de deux étapes :
-- Créer une classe dérivée de TowerBase dans `TowerDefense.Core/Towers`. Elle fixe ses stats de départ, son nom et sa méthode Fire.
+- Créer une classe dérivée de TowerBase dans `TowerDefense.Core/Towers`. Elle donne ses statistiques de départ (coût, portée, dégâts, cadence) au constructeur de la base, fixe son nom, et écrit `Fire`.
 - L'ajouter dans `TowerRegistry()` pour relier son nom à sa fabrique.
 
-Le menu « Construire » se remplit automatiquement depuis le registre. La tour est donc tout de suite jouable : achat, amélioration, revente et changement de cible en direct. Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent.
+Le reste est automatique. Le menu « Construire » se remplit automatiquement depuis le registre, donc la tour apparaît avec son prix. Elle peut être posée, améliorée, revendue, et son ciblage peut être changé en direct. Le trait de tir s'affiche aussi, parce que `TowerBase` annonce chaque tir par l'événement `Fired`.
+Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent. Le principe est le même pour le reste : une nouvelle stratégie de ciblage est une classe qui implémente `ITargetingStrategy`, et un nouvel effet de statut est une classe qui implémente `IStatusEffect`.
 
 ### Autre exemple
 `WaveStarted` et `EnemyKilled` sont des événements déclenchés par `GameState`. On pourrait ajouter un nouvel élément d'interface qui s'y abonnerait et provoquerait une réaction.
