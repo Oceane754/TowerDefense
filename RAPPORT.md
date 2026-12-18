@@ -104,10 +104,10 @@ classDiagram
     GameState o-- ITower
 ```
 Ce diagramme résume les classes clés du jeu. Les interfaces posent les contrats entre les différents modules.
-Les tours héritent de TowerBase. Cette classe abstraite fixe le déroulement et laisse Fire à chaque tour (Template Method). Pour viser, chacune s'appuie sur une stratégie interchangeable (Strategy).
-Les ennemis héritent de Enemy. Ils gardent leur liste d'effets de statut par composition.
-Côté création, TowerRegistry et EnemyFactory fabriquent les tours et les ennemis (Factory). WaveManager est un IGameObject mis à jour par la GameLoop. Il appelle la fabrique pour lancer les vagues et ajoute les ennemis au GameState.
-TowerPlacement gère l'achat, l'amélioration et la revente sur ce même état. Les scores passent, eux, par l'interface IScoreStore.
+Les tours héritent de `TowerBase`. Cette classe abstraite fixe le déroulement et laisse `Fire` à chaque tour (Template Method). Pour viser, chacune s'appuie sur une stratégie interchangeable (Strategy).
+Les ennemis héritent de `Enemy`. Ils gardent leur liste d'effets de statut par composition.
+Côté création, `TowerRegistry` et `EnemyFactory` fabriquent les tours et les ennemis (Factory). `WaveManager` est un `IGameObject` mis à jour par la `GameLoop`. Il appelle la fabrique pour lancer les vagues et ajoute les ennemis au `GameState`.
+`TowerPlacement` gère l'achat, l'amélioration et la revente sur ce même état. Les scores passent, eux, par l'interface `IScoreStore`.
 
 ### 4.2 Diagramme de séquences : un tick de la boucle de jeu
 _Océane_
@@ -212,6 +212,7 @@ Pour ajouter une tour, il suffit de deux étapes :
 - L'ajouter dans `TowerRegistry()` pour relier son nom à sa fabrique.
 
 Le reste est automatique. Le menu « Construire » se remplit automatiquement depuis le registre, donc la tour apparaît avec son prix. Elle peut être posée, améliorée, revendue, et son ciblage peut être changé en direct. Le trait de tir s'affiche aussi, parce que `TowerBase` annonce chaque tir par l'événement `Fired`.
+
 Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent. Le principe est le même pour le reste : une nouvelle stratégie de ciblage est une classe qui implémente `ITargetingStrategy`, et un nouvel effet de statut est une classe qui implémente `IStatusEffect`.
 
 ### Autre exemple
