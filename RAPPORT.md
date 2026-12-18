@@ -1,7 +1,13 @@
 # Rapport – Projet Tower Defense
 
 ## 1. Introduction
-_Ensemble_
+Ce projet a été réalisé dans le cadre du cours de programmation orientée objet. L'objectif était de développer un jeu de type Tower Defense en C# avec Avalonia UI. 
+
+Le Tower Defense est un jeu de stratégie. Des vagues d'ennemis avancent le long d'un chemin vers la base du joueur, qui doit les arrêter. Pour cela, le joueur dispose d'un peu d'or, qu'il dépense pour construire des tours. Il gagne de l'or en éliminant des ennemis, et peut améliorer ou revendre ses tours. La partie est gagnée lorsque toutes les vagues d'ennemis sont éliminées, et perdue lorsque la base est détruite.
+
+Notre jeu propose 3 types de tours (tir simple, dégâts de zone, ralentissement) et 4 types d'ennemis (rapide, blindé, volant, boss final). Les vagues, les cartes et les statistiques des ennemis sont lues dans des fichiers JSON. Les meilleurs scores sont sauvegardés.
+
+Le sujet impose deux contraintes de conception. La logique du jeu doit être séparée de l'interface, pour être testable sans Avalonia. Il doit aussi être facile d'ajouter de nouveaux types de tours, d'ennemis ou de cartes sans modifier l'existant. Nous avons donc séparé le projet en trois parties (logique, interface MVVM, tests) et utilisé plusieurs design patterns.
 
 ## 2. Fonctionnalité supplémentaire : Boss final
 Pour corser la fin de partie, on a ajouté un boss final de 1500 PV qui n'arrive qu'après les cinq premières vagues. À ce stade du jeu, le joueur possède déjà plusieurs tours très améliorées, ce qui faisait qu'un seul boss encaissait trop de dégâts d'un coup. Il tombait beaucoup trop vite. Pour garder un vrai défi, la vague 6 envoie donc deux boss en même temps afin de mieux répartir les tirs. En plus de sa grande résistance, le boss accélère dès qu'il passe sous la barre des 50 % de PV. Cela oblige le joueur à réagir en direct au lieu de compter uniquement sur son placement initial.
