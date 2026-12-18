@@ -32,7 +32,7 @@ dotnet run --project TowerDefense.App
 - **Rapide** (jaune) : très vite, mais peu de points de vie.
 - **Blindé** (gris) : lent, beaucoup de points de vie, et son armure absorbe la moitié des dégâts.
 - **Volant** (rouge) : ignore les virages et vole en ligne droite du départ jusqu'à la base.
-- **Boss** : apparaît après les cinq premières vagues. Il est très résistant et accélère quand il passe sous la moitié de ses points de vie.
+- **Boss** (mauve) : apparaît après les cinq premières vagues. Il est très résistant et accélère quand il passe sous la moitié de ses points de vie.
 
 Chaque ennemi qui atteint la base disparaît et lui inflige des dégâts, plus ou moins importants selon son type. Tuer un ennemi rapporte de l'or.
 
