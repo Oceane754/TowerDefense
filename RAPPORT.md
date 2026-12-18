@@ -3,7 +3,7 @@
 ## 1. Introduction
 _Ensemble_
 
-## 2. Fonctionnalité supplémentaire : effets de statut
+## 2. Fonctionnalité supplémentaire : Boss final
 _Pauline_
 
 ## 3. Architecture générale
@@ -125,9 +125,9 @@ Le jeu TowerDefense contient 3 types d'ennemis différents (résistant, rapide e
 - 
 
 ### 5.3 Strategy – ciblage des tours
-Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match. Si on mettait tout ça dans un grand switch, on serait obligé de modifier la tour à chaque nouvelle règle.
+Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match. Si on mettait tout ça dans un grand `switch`, on serait obligé de modifier la tour à chaque nouvelle règle.
 
-Pour éviter ce problème, on utilise le pattern Strategy, qui permet d'isoler chaque algorithme pour le rendre interchangeable. Chaque règle de ciblage devient donc une classe qui implémente ITargetingStrategy, avec son nom et sa méthode de sélection. La tour garde simplement une référence vers la stratégie active et lui délègue le choix à partir des ennemis à portée. En cours de partie, un simple bouton permet alors de la remplacer à la volée, par exemple pour passer sur WeakestTargeting. Les trois classes (ClosestTargeting, WeakestTargeting et FurthestTargeting) ne diffèrent finalement que par leur critère de tri.
+Pour éviter ce problème, on utilise le pattern Strategy, qui permet d'isoler chaque algorithme pour le rendre interchangeable. Chaque règle de ciblage devient donc une classe qui implémente `ITargetingStrategy`, avec son nom et sa méthode de sélection. La tour garde simplement une référence vers la stratégie active et lui délègue le choix à partir des ennemis à portée. En cours de partie, un simple bouton permet alors de la remplacer à la volée, par exemple pour passer sur `WeakestTargeting`. Les trois classes (`ClosestTargeting`, `WeakestTargeting` et `FurthestTargeting`) ne diffèrent finalement que par leur critère de tri.
 
 ### 5.4 Decorator / composition – effets de statut
 _Pauline_
@@ -163,7 +163,11 @@ L'extensibilité du code permet d'ajouter un nouveau type d'ennemi en suivant ce
 - Ajouter une entrée dans le fichier `enemies.json`.
 
 ### 7.2 Ajouter un nouveau type de tour
-_Pauline_
+Toutes les tours héritent de TowerBase. Cette classe pose le cadre commun : cadence de tir, recherche des ennemis, choix de la cible, niveaux et revente. Seule la méthode Fire change selon la tour. C'est le pattern Template Method.
+Pour ajouter une tour, il suffit de deux étapes :
+- Créer une classe dérivée de TowerBase dans `TowerDefense.Core/Towers`. Elle fixe ses stats de départ, son nom et sa méthode Fire.
+- L'ajouter dans `TowerRegistry()` pour relier son nom à sa fabrique.
+Le menu « Construire » se remplit automatiquement depuis le registre. La tour est donc tout de suite jouable : achat, amélioration, revente et changement de cible en direct. Ni `TowerBase`, ni `TowerPlacement`, ni les autres tours ne changent.
 
 ## 8. Conclusion
 _Ensemble_
