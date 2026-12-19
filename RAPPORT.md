@@ -276,7 +276,7 @@ L'émetteur ne connaît pas ses abonnés.
 - `DispatcherTimer.Tick` (Avalonia) → `MainViewModel.OnTick` fait avancer le jeu 60 fois par seconde.
 
 ### 5.3 Strategy – ciblage des tours
-Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir en changer en plein match.Avec un grand `switch` dans la tour, il faudrait la modifier à chaque nouvelle règle, et tous les critères seraient mélangés dans une même méthode.
+Une tour doit pouvoir viser selon plusieurs critères : l'ennemi le plus proche, le plus faible ou le plus avancé sur le chemin. Le joueur doit aussi pouvoir changer la stratégie en plein match. Avec un grand `switch` dans la tour, il faudrait la modifier à chaque nouvelle règle, et tous les critères seraient mélangés dans une même méthode.
 
 Le pattern Strategy isole chaque algorithme pour le rendre interchangeable. Chaque règle de ciblage est une classe qui implémente `ITargetingStrategy`. Elle expose un nom qui s'affiche directement sur le bouton. Elle propose aussi une méthode `SelectTarget`. Celle-ci reçoit la tour et la liste des ennemis à portée, puis renvoie la cible choisie, ou rien s'il n'y en a pas. Les trois classes (`ClosestTargeting`, `WeakestTargeting`, `FurthestTargeting`) ne diffèrent que par leur critère de tri.
 
